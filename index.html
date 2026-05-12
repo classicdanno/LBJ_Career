@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeBron James — A Career in Photographs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0e0e0e;
+    --paper: #f5f2ec;
+    --muted: #9a9590;
+    --accent: #c8a96e;
+    --card-w: 380px;
+    --photo-h: 520px;
+  }
+
+  html { scroll-behavior: auto; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    width: 100%;
+    padding: 5rem 4rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    gap: 2rem;
+    border-bottom: 1px solid rgba(0,0,0,0.12);
+    position: relative;
+  }
+
+  .hero-issue {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-title em { font-style: italic; color: var(--accent); }
+
+  .hero-right { text-align: right; }
+
+  .hero-years {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-sub {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #444;
+    max-width: 340px;
+    margin-left: auto;
+  }
+
+  .hero-rule {
+    position: absolute;
+    bottom: -1px;
+    left: 4rem;
+    width: 60px;
+    height: 3px;
+    background: var(--accent);
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--paper);
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    padding: 0.85rem 4rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .progress-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+    min-width: 36px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 1px;
+    background: rgba(0,0,0,0.12);
+    position: relative;
+  }
+
+  .progress-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    background: var(--ink);
+    width: 0%;
+    transition: width 0.06s linear;
+  }
+
+  .progress-season {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    min-width: 80px;
+    text-align: right;
+  }
+
+  /* ── DESKTOP STRIP ── */
+  .strip-outer {
+    width: 100%;
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+    padding: 0 4rem;
+  }
+
+  .strip-outer.grabbing { cursor: grabbing; }
+
+  .strip {
+    display: flex;
+    align-items: stretch;
+    will-change: transform;
+    padding: 4rem 0 5rem;
+  }
+
+  /* ── CARD (shared) ── */
+  .card {
+    flex-shrink: 0;
+    width: var(--card-w);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border-right: 1px solid rgba(0,0,0,0.08);
+    transition: opacity 0.35s ease;
+    opacity: 0.45;
+  }
+
+  .card.active { opacity: 1; }
+  .card:first-child { border-left: 1px solid rgba(0,0,0,0.08); }
+
+  .card-top-rule {
+    height: 2px;
+    width: 0;
+    background: var(--accent);
+    transition: width 0.4s ease;
+    position: absolute;
+    top: 0; left: 0;
+    z-index: 2;
+  }
+
+  .card.active .card-top-rule { width: 100%; }
+
+  .photo {
+    width: 100%;
+    height: var(--photo-h);
+    background: #111;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .photo-grain {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  .photo-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, transparent 30%, rgba(0,0,0,0.55) 100%);
+    pointer-events: none;
+  }
+
+  .photo-era {
+    position: absolute;
+    top: 1.25rem;
+    left: 1.25rem;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 3px 9px;
+    border-radius: 1px;
+  }
+
+  .photo-year {
+    position: absolute;
+    bottom: 1rem;
+    right: 1.25rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 72px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.07);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    pointer-events: none;
+  }
+
+  .photo-team {
+    position: absolute;
+    bottom: 1.25rem;
+    left: 1.25rem;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.38);
+  }
+
+  .text-panel {
+    padding: 1.75rem 1.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    background: var(--paper);
+  }
+
+  .season-num {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.9rem;
+  }
+
+  .season-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 0.9rem;
+  }
+
+  .season-body {
+    font-size: 13px;
+    line-height: 1.75;
+    color: #555;
+    flex: 1;
+  }
+
+  .stat-row {
+    display: flex;
+    margin-top: 1.5rem;
+    border-top: 1px solid rgba(0,0,0,0.08);
+    padding-top: 1.25rem;
+  }
+
+  .stat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-right: 1rem;
+    border-right: 1px solid rgba(0,0,0,0.08);
+  }
+
+  .stat:last-child { border-right: none; padding-right: 0; padding-left: 1rem; }
+  .stat:nth-child(2) { padding-left: 1rem; }
+
+  .stat-val {
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .stat-label {
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── DESKTOP NAV PILL ── */
+  .nav-bar {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.7rem 1.25rem;
+    border-radius: 100px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+    z-index: 200;
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.7);
+    cursor: pointer;
+    padding: 4px 8px;
+    font-size: 18px;
+    line-height: 1;
+    transition: color 0.15s;
+    display: flex;
+    align-items: center;
+  }
+
+  .nav-btn:hover { color: #fff; }
+
+  .nav-counter {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.5);
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+
+  .nav-divider { width: 1px; height: 14px; background: rgba(255,255,255,0.15); }
+
+  .nav-hint {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+  }
+
+  /* ── MOBILE SCROLL HINT ── */
+  .mobile-hint {
+    position: fixed;
+    bottom: 1.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: rgba(14,14,14,0.85);
+    color: rgba(255,255,255,0.75);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 0.6rem 1.1rem;
+    border-radius: 100px;
+    z-index: 300;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+
+  .mobile-hint .arrow {
+    font-size: 14px;
+    display: inline-block;
+    animation: bob 1.4s ease-in-out infinite;
+  }
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(4px); }
+  }
+
+  /* ── MOBILE LAYOUT ── */
+  @media (max-width: 768px) {
+    /* hide desktop elements */
+    .strip-outer,
+    .nav-bar { display: none !important; }
+
+    /* show mobile hint */
+    .mobile-hint { display: flex; }
+
+    /* compact hero */
+    .hero {
+      grid-template-columns: 1fr;
+      padding: 3rem 1.5rem 2rem;
+    }
+    .hero-right { text-align: left; }
+    .hero-sub { margin-left: 0; max-width: 100%; }
+    .hero-rule { left: 1.5rem; }
+
+    /* slim progress bar */
+    .progress-bar {
+      padding: 0.6rem 1.25rem;
+      gap: 0.75rem;
+    }
+    .progress-label { font-size: 9px; min-width: 28px; }
+    .progress-season { font-size: 9px; min-width: 60px; }
+
+    /* scroll track: tall spacer */
+    .scroll-track {
+      position: relative;
+      /* height set by JS */
+    }
+
+    /* sticky viewport */
+    .mobile-sticky {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* horizontal strip inside sticky */
+    .mobile-strip {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+      will-change: transform;
+    }
+
+    /* full-width cards on mobile */
+    .mobile-strip .card {
+      width: 100vw;
+      opacity: 1 !important;
+      border-right: none;
+      border-left: none;
+      flex-shrink: 0;
+    }
+
+    .mobile-strip .card .card-top-rule {
+      transition: width 0.3s ease;
+    }
+
+    .mobile-strip .card .photo {
+      height: 54dvh;
+    }
+
+    .mobile-strip .card .photo-year {
+      font-size: 96px;
+    }
+
+    .mobile-strip .card .text-panel {
+      height: calc(46dvh - 0px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 1.25rem 1.5rem 4rem;
+    }
+
+    .mobile-strip .card .season-headline { font-size: 22px; }
+    .mobile-strip .card .stat-val        { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div>
+    <p class="hero-issue">A career retrospective</p>
+    <h1 class="hero-title">Twenty<br>Two<br><em>Seasons.</em></h1>
+  </div>
+  <div class="hero-right">
+    <p class="hero-years">2003 — 2025</p>
+    <p class="hero-sub">From a teenager in Akron to the greatest of his era. A season-by-season journey through the photographs that defined a career unlike any other.</p>
+  </div>
+  <div class="hero-rule"></div>
+</header>
+
+<div class="progress-bar">
+  <span class="progress-label">2003</span>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <span class="progress-label" style="text-align:right">2025</span>
+  <span class="progress-season" id="progressSeason">Season 01</span>
+</div>
+
+<!-- DESKTOP drag strip -->
+<div class="strip-outer" id="stripOuter">
+  <div class="strip" id="strip"></div>
+</div>
+
+<!-- MOBILE scroll-driven track -->
+<div class="scroll-track" id="scrollTrack">
+  <div class="mobile-sticky">
+    <div class="mobile-strip" id="mobileStrip"></div>
+  </div>
+</div>
+
+<!-- DESKTOP nav pill -->
+<nav class="nav-bar" id="navBar">
+  <button class="nav-btn" id="prevBtn" aria-label="Previous">&#8592;</button>
+  <div class="nav-divider"></div>
+  <span class="nav-counter" id="navCounter">01 / 21</span>
+  <div class="nav-divider"></div>
+  <button class="nav-btn" id="nextBtn" aria-label="Next">&#8594;</button>
+  <div class="nav-divider"></div>
+  <span class="nav-hint">Drag to explore</span>
+</nav>
+
+<!-- MOBILE hint -->
+<div class="mobile-hint" id="mobileHint">
+  <span>Scroll to continue</span>
+  <span class="arrow">↓</span>
+</div>
+
+<script>
+const seasons = [
+  { year:2004, season:"01", team:"Cleveland",   era:"The Rookie",     headline:"The weight of expectation",               body:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi.",             ppg:"20.9", rpg:"5.5", apg:"5.9" },
+  { year:2005, season:"02", team:"Cleveland",   era:"Coming of Age",  headline:"All-Star at twenty years old",             body:"Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Praesent commodo cursus magna vel scelerisque nisl consectetur et lorem dolor sit amet.",               ppg:"27.2", rpg:"7.4", apg:"7.2" },
+  { year:2006, season:"03", team:"Cleveland",   era:"Coming of Age",  headline:"A team on his back",                       body:"Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae. Fusce vel dui. Sed in libero ut nibh placerat accumsan. Phasellus ultrices nulla quis nibh lorem.",              ppg:"31.4", rpg:"7.0", apg:"8.6" },
+  { year:2007, season:"04", team:"Cleveland",   era:"First Finals",   headline:"Cleveland reaches the promised land",      body:"Integer nec odio. Praesent libero. Sed cursus ante dapibus diam. Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum. Praesent mauris fusce nec tellus sed augue.",             ppg:"27.3", rpg:"6.7", apg:"6.0" },
+  { year:2008, season:"05", team:"Cleveland",   era:"First Finals",   headline:"Block by block, building a legacy",        body:"Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum. Praesent mauris. Fusce nec tellus sed augue semper porta. Mauris massa. Vestibulum lacinia arcu eget nulla lorem ipsum.",            ppg:"30.0", rpg:"7.9", apg:"7.9" },
+  { year:2009, season:"06", team:"Cleveland",   era:"MVP Era",        headline:"The first regular season MVP",             body:"Mauris massa. Vestibulum lacinia arcu eget nulla. Class aptent taciti sociosqu ad litora torquent per conubia nostra. Curabitur sodales ligula in libero sed dignissim lacinia lorem nunc.",          ppg:"28.4", rpg:"7.6", apg:"7.2" },
+  { year:2010, season:"07", team:"Cleveland",   era:"MVP Era",        headline:"Back-to-back. The Decision looms.",        body:"Curabitur tortor. Pellentesque nibh. Aenean quam. In scelerisque sem at dolor maecenas mattis. Sed convallis tristique sem. Proin ut ligula vel nunc egestas porttitor lorem ipsum.",              ppg:"29.7", rpg:"7.3", apg:"8.6" },
+  { year:2011, season:"08", team:"Miami",       era:"The Heat Years", headline:"South Beach. A new chapter begins.",       body:"Maecenas mattis. Sed convallis tristique sem. Proin ut ligula vel nunc egestas porttitor. Morbi lectus risus iaculis vel suscipit quis luctus non massa fusce ac turpis lorem ipsum dolor.",       ppg:"26.7", rpg:"7.5", apg:"7.0" },
+  { year:2012, season:"09", team:"Miami",       era:"The Heat Years", headline:"Ring one. Mission accomplished.",           body:"Phasellus ultrices nulla quis nibh. Quisque a lectus. Donec consectetuer ligula vulputate sem tristique cursus. Nam nulla quam gravida non commodo a ornare odio metus lorem ipsum.",            ppg:"27.1", rpg:"7.9", apg:"6.2" },
+  { year:2013, season:"10", team:"Miami",       era:"The Heat Years", headline:"Back-to-back. The Ray Allen shot.",        body:"Integer vulputate sem a nibh rutrum consequat. Morbi lectus risus iaculis vel suscipit quis luctus non massa. Fusce ac turpis quis ligula lacinia aliquet lorem ipsum dolor sit amet.",          ppg:"26.8", rpg:"8.0", apg:"6.3" },
+  { year:2014, season:"11", team:"Miami",       era:"The Heat Years", headline:"Finals loss. The exodus begins.",          body:"Donec aliquet tortor sed accumsan bibendum. Erat ligula aliquet magna vitae ornare odio metus a mi. Morbi ac orci et nisl hendrerit mollis. Phasellus in felis lorem ipsum dolor sit.",             ppg:"27.1", rpg:"6.9", apg:"6.4" },
+  { year:2015, season:"12", team:"Cleveland",   era:"Homecoming",     headline:"Northeast Ohio exhales.",                  body:"Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae. Proin vel ante a orci tempus eleifend ut et magna. Lorem ipsum dolor sit amet consectetur adipiscing.",    ppg:"25.3", rpg:"6.0", apg:"7.4" },
+  { year:2016, season:"13", team:"Cleveland",   era:"Homecoming",     headline:"3-1. The greatest comeback ever told.",    body:"Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes nascetur ridiculus mus. Donec quam felis ultricies nec pellentesque lorem.",        ppg:"29.7", rpg:"11.3",apg:"8.9" },
+  { year:2017, season:"14", team:"Cleveland",   era:"Homecoming",     headline:"Carrying a team to the Finals, alone.",   body:"Sed molestie. Sed aliquet risus a tortor. Integer id quam. Morbi mi. Quisque nisl felis venenatis tristique dignissim in ultrices sit amet augue. Proin sodales libero eget lorem ipsum.",       ppg:"26.4", rpg:"8.6", apg:"8.7" },
+  { year:2018, season:"15", team:"Cleveland",   era:"Homecoming",     headline:"Scorching through the playoffs, again.",  body:"Proin velit. Sed aliquam ultrices mauris. Integer ante arcu accumsan a consectetuer eget posuere ut mauris. Praesent adipiscing phasellus ultrices nulla quis nibh quisque a lectus.",          ppg:"34.0", rpg:"8.6", apg:"9.1" },
+  { year:2019, season:"16", team:"L.A. Lakers", era:"Hollywood",      headline:"Purple and gold. A new kingdom.",          body:"Phasellus ultrices nulla quis nibh. Quisque a lectus. Donec consectetuer ligula vulputate sem tristique cursus. Nam nulla quam gravida non commodo a ornare odio metus lorem ipsum sit.",        ppg:"27.4", rpg:"8.5", apg:"8.3" },
+  { year:2020, season:"17", team:"L.A. Lakers", era:"Hollywood",      headline:"Bubble champion. History in the silence.", body:"Maecenas malesuada. Praesent congue erat at massa. Sed cursus turpis vitae tortor. Donec posuere vulputate arcu. Phasellus accumsan cursus velit vestibulum ante ipsum primis lorem.",         ppg:"25.3", rpg:"7.8", apg:"10.2"},
+  { year:2021, season:"18", team:"L.A. Lakers", era:"Hollywood",      headline:"The body slows. The mind stays fierce.",  body:"Vestibulum erat wisi condimentum sed commodo vitae ornare sit amet wisi. Aenean fermentum elit eget tincidunt condimentum eros ipsum rutrum orci sociis natoque penatibus lorem ipsum.",      ppg:"25.0", rpg:"7.7", apg:"7.4" },
+  { year:2022, season:"19", team:"L.A. Lakers", era:"Sunset Era",     headline:"Scoring at will. Age is a myth.",         body:"Lorem ipsum dolor sit amet consectetur adipiscing elit. Donec odio. Quisque volutpat mattis eros. Nullam malesuada erat ut turpis. Suspendisse urna nibh viverra non semper tellus sit.",       ppg:"30.3", rpg:"8.2", apg:"6.2" },
+  { year:2023, season:"20", team:"L.A. Lakers", era:"Sunset Era",     headline:"The all-time scoring record falls.",       body:"Pellentesque ut neque. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. In dui magna posuere eget consectetuer lorem ipsum dolor sit amet.",     ppg:"28.9", rpg:"8.3", apg:"6.8" },
+  { year:2024, season:"21", team:"L.A. Lakers", era:"Sunset Era",     headline:"Father and son. An era unlike any other.",body:"Fusce fermentum. Nullam varius nulla suscipit ligula. Phasellus ultrices nulla quis nibh. Quisque a lectus donec consectetuer ligula vulputate sem tristique cursus nam nulla lorem.",     ppg:"25.7", rpg:"7.3", apg:"8.3" },
+];
+
+/* ── shared elements ── */
+const progressFill   = document.getElementById('progressFill');
+const progressSeason = document.getElementById('progressSeason');
+const navCounter     = document.getElementById('navCounter');
+const prevBtn        = document.getElementById('prevBtn');
+const nextBtn        = document.getElementById('nextBtn');
+const mobileHint     = document.getElementById('mobileHint');
+
+function buildCard(s) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `
+    <div class="card-top-rule"></div>
+    <div class="photo">
+      <div class="photo-grain"></div>
+      <div class="photo-overlay"></div>
+      <span class="photo-era">${s.era}</span>
+      <span class="photo-year">${s.year}</span>
+      <span class="photo-team">${s.team}</span>
+    </div>
+    <div class="text-panel">
+      <p class="season-num">Season ${s.season}&nbsp;·&nbsp;${s.year}–${String(s.year+1).slice(2)}</p>
+      <h2 class="season-headline">${s.headline}</h2>
+      <p class="season-body">${s.body}</p>
+      <div class="stat-row">
+        <div class="stat"><span class="stat-val">${s.ppg}</span><span class="stat-label">Points</span></div>
+        <div class="stat"><span class="stat-val">${s.rpg}</span><span class="stat-label">Rebounds</span></div>
+        <div class="stat"><span class="stat-val">${s.apg}</span><span class="stat-label">Assists</span></div>
+      </div>
+    </div>`;
+  return el;
+}
+
+function setProgress(idx) {
+  const p = (seasons.length > 1) ? idx / (seasons.length - 1) : 0;
+  progressFill.style.width = (p * 100).toFixed(1) + '%';
+  const s = seasons[idx];
+  if (!s) return;
+  progressSeason.textContent = `Season ${s.season}`;
+  navCounter.textContent = `${String(idx+1).padStart(2,'0')} / ${seasons.length}`;
+}
+
+const isMobile = () => window.innerWidth <= 768;
+
+/* ══════════════════════════════════════
+   MOBILE — vertical scroll drives horizontal
+══════════════════════════════════════ */
+const scrollTrack  = document.getElementById('scrollTrack');
+const mobileStrip  = document.getElementById('mobileStrip');
+let mobCards = [];
+let mobIdx   = 0;
+let hintGone = false;
+
+function initMobile() {
+  mobileStrip.innerHTML = '';
+  mobCards = [];
+  seasons.forEach((s, i) => {
+    const c = buildCard(s);
+    if (i === 0) c.classList.add('active');
+    mobileStrip.appendChild(c);
+    mobCards.push(c);
+  });
+
+  /* make the track tall enough: one full viewport per season */
+  scrollTrack.style.height = (seasons.length * window.innerHeight) + 'px';
+  mobileStrip.style.width  = (seasons.length * 100) + 'vw';
+
+  mobileHint.style.opacity = '1';
+  mobileHint.style.display = 'flex';
+  setProgress(0);
+  handleMobileScroll();
+}
+
+function handleMobileScroll() {
+  const rect     = scrollTrack.getBoundingClientRect();
+  const scrolled = -rect.top;                                   /* px scrolled into track */
+  const maxScroll = scrollTrack.offsetHeight - window.innerHeight;
+  if (maxScroll <= 0) return;
+
+  const progress = Math.max(0, Math.min(1, scrolled / maxScroll));
+  const shift    = progress * (seasons.length - 1) * window.innerWidth;
+  mobileStrip.style.transform = `translateX(-${shift}px)`;
+
+  const idx = Math.min(seasons.length - 1, Math.round(progress * (seasons.length - 1)));
+  if (idx !== mobIdx) {
+    mobCards[mobIdx]?.classList.remove('active');
+    mobCards[idx]?.classList.add('active');
+    mobIdx = idx;
+  }
+  setProgress(idx);
+
+  if (scrolled > 60 && !hintGone) {
+    hintGone = true;
+    mobileHint.style.opacity = '0';
+    setTimeout(() => { mobileHint.style.display = 'none'; }, 500);
+  }
+}
+
+/* ══════════════════════════════════════
+   DESKTOP — drag strip
+══════════════════════════════════════ */
+const stripOuter = document.getElementById('stripOuter');
+const strip      = document.getElementById('strip');
+let deskCards = [];
+let offset = 0, deskIdx = 0;
+let dragging = false, startX = 0, startOff = 0, velX = 0, lastX = 0, lastT = 0;
+
+function initDesktop() {
+  strip.innerHTML = '';
+  deskCards = [];
+  seasons.forEach((s, i) => {
+    const c = buildCard(s);
+    if (i === 0) c.classList.add('active');
+    strip.appendChild(c);
+    deskCards.push(c);
+  });
+  applyOff(0, false);
+  activateDesk(0);
+}
+
+function cardW()  { const c = strip.querySelector('.card'); return c ? c.offsetWidth : 380; }
+function maxOff() { return -(strip.scrollWidth - stripOuter.clientWidth); }
+
+function applyOff(val, anim) {
+  offset = Math.max(maxOff(), Math.min(0, val));
+  strip.style.transition = anim ? 'transform 0.38s cubic-bezier(0.25,0.46,0.45,0.94)' : 'none';
+  strip.style.transform  = `translateX(${offset}px)`;
+  const cw = cardW();
+  if (!cw) return;
+  const i = Math.max(0, Math.min(seasons.length-1, Math.round(-offset / cw)));
+  if (i !== deskIdx) activateDesk(i);
+}
+
+function activateDesk(i) {
+  const s = seasons[i];
+  if (!s) return;
+  deskIdx = i;
+  deskCards.forEach((c, j) => c.classList.toggle('active', j === i));
+  setProgress(i);
+}
+
+function snapDesk(i) {
+  const idx = Math.max(0, Math.min(seasons.length-1, i));
+  applyOff(-(idx * cardW()), true);
+  activateDesk(idx);
+}
+
+stripOuter.addEventListener('mousedown', e => {
+  dragging = true; startX = e.clientX; startOff = offset;
+  velX = 0; lastX = e.clientX; lastT = Date.now();
+  strip.style.transition = 'none';
+  stripOuter.classList.add('grabbing');
+});
+
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  const now = Date.now();
+  velX = (e.clientX - lastX) / Math.max(1, now - lastT);
+  lastX = e.clientX; lastT = now;
+  applyOff(startOff + (e.clientX - startX), false);
+});
+
+window.addEventListener('mouseup', () => {
+  if (!dragging) return;
+  dragging = false;
+  stripOuter.classList.remove('grabbing');
+  snapDesk(Math.round((-offset + velX * 180) / cardW()));
+});
+
+window.addEventListener('keydown', e => {
+  if (isMobile()) return;
+  if (e.key === 'ArrowLeft')  snapDesk(deskIdx - 1);
+  if (e.key === 'ArrowRight') snapDesk(deskIdx + 1);
+});
+
+prevBtn.addEventListener('click', () => snapDesk(deskIdx - 1));
+nextBtn.addEventListener('click', () => snapDesk(deskIdx + 1));
+
+/* ══════════════════════════════════════
+   BOOTSTRAP
+══════════════════════════════════════ */
+let scrollBound = false;
+
+function boot() {
+  if (isMobile()) {
+    scrollTrack.style.display = 'block';
+    if (!scrollBound) {
+      window.addEventListener('scroll', handleMobileScroll, { passive: true });
+      scrollBound = true;
+    }
+    initMobile();
+  } else {
+    scrollTrack.style.display = 'none';
+    mobileHint.style.display  = 'none';
+    initDesktop();
+  }
+}
+
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(boot, 200);
+});
+
+boot();
+</script>
+</body>
+</html>
